@@ -15,5 +15,11 @@
     "tree": "99f59a7ef5f610547fec8b679bee5173b8a14cea",
     "patch": "patches/scoped-bindings.patch",
     "patch_sha256": "9f7ca3b4d59cad26d80fefba4f7ded75e45859daf0277e31e4220834c11fc163"
+  },
+  "runtime-barrier": {
+    "upstream_fix": "26827f21de9547f72b51ce078fcb9fd803d6c442",
+    "tree": "e710bd4611aff3473ef171213974516e272a73fe",
+    "patch": "patches/loop-side-sink.patch",
+    "patch_sha256": "d8656df819a76d560ff0b52eab0f06bdddbf4658ced594532cbcbd7db43de223"
   }
 }

@@ -1,0 +1,16 @@
+{"event": "loop_start_provide", "iterations": [1], "monotonic_ns": 953028328000000, "pid": 49604}
+{"event": "evaluate", "iterations": [1], "monotonic_ns": 953033671000000, "pid": 74372}
+{"event": "SideA_open", "iterations": [], "monotonic_ns": 953039062000000, "pid": 33768}
+{"event": "SideA_rows", "iterations": [1], "monotonic_ns": 953039156000000, "pid": 33768}
+{"event": "continue", "iterations": [1], "monotonic_ns": 953044703000000, "pid": 43380}
+{"event": "loop_start_provide", "iterations": [2], "monotonic_ns": 953050906000000, "pid": 14508}
+{"event": "evaluate", "iterations": [2], "monotonic_ns": 953056187000000, "pid": 32796}
+{"event": "SideA_open", "iterations": [], "monotonic_ns": 953061562000000, "pid": 5204}
+{"event": "SideA_rows", "iterations": [2], "monotonic_ns": 953061687000000, "pid": 5204}
+{"event": "stop", "iterations": [2], "monotonic_ns": 953068937000000, "pid": 10964}
+{"event": "SideB_open", "iterations": [], "monotonic_ns": 953074375000000, "pid": 42304}
+{"event": "SideB_rows", "iterations": [2], "monotonic_ns": 953074468000000, "pid": 42304}
+{"event": "Report_open", "iterations": [], "monotonic_ns": 953079906000000, "pid": 80088}
+{"event": "Report_rows", "iterations": [1, 2], "monotonic_ns": 953079984000000, "pid": 80088}
+{"event": "SideSink_open", "iterations": [], "monotonic_ns": 953085156000000, "pid": 81196}
+{"event": "SideSink_rows", "iterations": [2], "monotonic_ns": 953085250000000, "pid": 81196}

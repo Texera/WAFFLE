@@ -10,14 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('mode', choices=['runtime', 'runtime-scoped', 'planning'])
+    p.add_argument('mode', choices=['runtime', 'runtime-scoped', 'runtime-barrier', 'planning'])
     p.add_argument('destination', type=Path, help='New directory; existing directories are refused')
     a = p.parse_args()
     lock = json.loads((ROOT / 'implementation.lock.json').read_text(encoding='utf-8'))
     spec = lock[a.mode]
     if a.destination.exists():
         p.error('Destination already exists; choose a new directory')
-    layers = [lock['runtime'], spec] if a.mode == 'runtime-scoped' else [spec]
+    layers = [lock['runtime'], spec] if a.mode in ('runtime-scoped', 'runtime-barrier') else [spec]
     base = layers[0]
     for layer in layers:
         if 'patch' in layer:

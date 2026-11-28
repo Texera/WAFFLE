@@ -65,6 +65,9 @@ def main():
         print(run(ROOT / 'experiments/control_messages/verify_scoped_binding.py').strip())
         run(ROOT / 'experiments/control_messages/topologies/loop_paths.py', '--check')
         execution = ROOT / 'experiments/loop_execution'
+        side_sink = execution / 'side_sink'
+        for limit in (1, 4):
+            print(run(side_sink / 'replay.py', 'verify', side_sink / 'results' / f'regions-{limit}').strip())
         size_file = temp / 'size.csv'
         run(execution / 'size_sweep.py', size_file)
         assert size_file.read_bytes() == (execution / 'size_sweep.csv').read_bytes()

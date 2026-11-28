@@ -1,0 +1,25 @@
+{
+  "runs": [
+    {
+      "case": "long-side-sink",
+      "strategy": "loop",
+      "pair": 0,
+      "warmup": false,
+      "workflow": "workflow.json",
+      "fields": [
+        "K",
+        "score"
+      ],
+      "expected": [
+        {
+          "K": 1,
+          "score": 0
+        },
+        {
+          "K": 2,
+          "score": 0
+        }
+      ]
+    }
+  ]
+}

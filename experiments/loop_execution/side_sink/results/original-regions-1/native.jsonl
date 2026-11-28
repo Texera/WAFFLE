@@ -1,0 +1,1 @@
+{"warmup":false,"execution_ns":74357504500,"strategy":"loop","sample":0,"pair":0,"case":"long-side-sink","rows":[{"K":1,"score":0.0},{"K":2,"score":0.0}],"compilation_ns":197098300,"execution_id":1028471015}

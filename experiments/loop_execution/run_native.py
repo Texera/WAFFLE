@@ -31,10 +31,14 @@ def main():
         p.error('Generate a fresh experiment package first')
     if (a.package / 'native.jsonl').exists() and not a.dry_run:
         p.error('Use a fresh package; native evidence already exists')
+    manifest = json.loads((a.package / 'manifest.json').read_text(encoding='utf-8'))
+    region_limit = manifest.get('max_concurrent_regions', 1)
+    if type(region_limit) is not int or region_limit < 1:
+        p.error('max_concurrent_regions must be a positive integer')
     env = os.environ.copy()
     env.update(UDF_PYTHON_PATH=str(a.python), STORAGE_ICEBERG_CATALOG_TYPE='postgres',
                TEXERA_HOME=str(a.repo), WAFFLE_EXPERIMENT_PACKAGE=str(a.package),
-               SCHEDULE_GENERATOR_MAX_CONCURRENT_REGIONS='1', OMP_NUM_THREADS='1',
+               SCHEDULE_GENERATOR_MAX_CONCURRENT_REGIONS=str(region_limit), OMP_NUM_THREADS='1',
                OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
     env['PATH'] = str(a.python.parent) + os.pathsep + env.get('PATH', '')
     env.pop('AMBER_TEST_FILTER', None)

@@ -21,10 +21,11 @@ import scala.jdk.CollectionConverters._
 class NativeExecutionSpec extends TestKit(ActorSystem("NativeExecutionSpec", AmberRuntime.pekkoConfig))
     with AnyFlatSpecLike with BeforeAndAfterAll {
   private val root = Paths.get(sys.env("WAFFLE_EXPERIMENT_PACKAGE"))
-  private val runs = objectMapper.readTree(root.resolve("manifest.json").toFile).get("runs").elements().asScala.toList
+  private val manifest = objectMapper.readTree(root.resolve("manifest.json").toFile)
+  private val runs = manifest.get("runs").elements().asScala.toList
   private val executionBase = 100000000 + scala.util.Random.nextInt(1000000000)
   override def beforeAll(): Unit = {
-    require(ApplicationConfig.maxConcurrentRegions == 1)
+    require(ApplicationConfig.maxConcurrentRegions == manifest.path("max_concurrent_regions").asInt(1))
     system.actorOf(Props[SingleNodeListener](), "cluster-info")
     initiateTexeraDBForTestCases()
   }

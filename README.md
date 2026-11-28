@@ -51,6 +51,7 @@ python tools/prepare_engine.py planning work/planning
 Then follow:
 
 - [Runtime setup and loop/copies experiment](experiments/loop_execution/README.md)
+- [Figure 18 completion barrier and native replay](experiments/loop_execution/side_sink/README.md) uses the `runtime-barrier` pin.
 - [Control messages at a merge](experiments/control_messages/README.md)
 - [KNIME source retrieval, execution and translation](experiments/case_study/README.md)
 - [X/Y planning experiment](experiments/xy_planning/README.md)

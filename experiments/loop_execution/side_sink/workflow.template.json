@@ -1,0 +1,470 @@
+{
+  "operators": [
+    {
+      "operatorID": "Source",
+      "operatorType": "PythonUDFSourceV2",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "code": "from pytexera import *\nimport pandas as pd\nclass Points(UDFSourceOperator):\n    def produce(self):\n        yield pd.read_csv({POINTS_PATH})\n",
+        "workers": 1,
+        "defaultEnv": true,
+        "envName": "",
+        "columns": [
+          {
+            "attributeName": "x",
+            "attributeType": "double"
+          },
+          {
+            "attributeName": "y",
+            "attributeType": "double"
+          }
+        ]
+      },
+      "inputPorts": [],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "Source",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": false
+    },
+    {
+      "operatorID": "LoopStart",
+      "operatorType": "LoopStart",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "initialization": "K = 1",
+        "output": "__import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'loop_start_provide', [int(K)])\nD"
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "LoopStart",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": false
+    },
+    {
+      "operatorID": "Evaluate",
+      "operatorType": "PythonUDFV2",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "code": "from pytexera import *\nimport pandas as pd\nclass Evaluate(UDFTableOperator):\n    def process_state(self,state,port):\n        if 'K' in state:\n            self.turn=int(state['K'])\n        return state\n    def process_table(self,table,port):\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'evaluate', [self.turn])\n        yield pd.DataFrame([{'K': self.turn, 'score': 0.0}])\n",
+        "workers": 1,
+        "defaultEnv": true,
+        "envName": "",
+        "outputColumns": [
+          {
+            "attributeName": "K",
+            "attributeType": "integer"
+          },
+          {
+            "attributeName": "score",
+            "attributeType": "double"
+          }
+        ],
+        "retainInputColumns": false
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "Evaluate",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": false
+    },
+    {
+      "operatorID": "LoopEnd",
+      "operatorType": "LoopEnd",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "update": "K += 1",
+        "condition": "(__import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'continue' if K <= 2 else 'stop', [int(K)-1]), K <= 2)[1]"
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "LoopEnd",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": false
+    },
+    {
+      "operatorID": "SideA",
+      "operatorType": "PythonUDFV2",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "code": "from pytexera import *\nclass Observe(UDFTableOperator):\n    def open(self):\n        super().open()\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'SideA_open', [])\n    def process_table(self,table,port):\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'SideA_rows', [int(x) for x in table['K']])\n        yield table\n",
+        "workers": 1,
+        "defaultEnv": true,
+        "envName": "",
+        "outputColumns": [
+          {
+            "attributeName": "K",
+            "attributeType": "integer"
+          },
+          {
+            "attributeName": "score",
+            "attributeType": "double"
+          }
+        ],
+        "retainInputColumns": false
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "SideA",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": false
+    },
+    {
+      "operatorID": "SideB",
+      "operatorType": "PythonUDFV2",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "code": "from pytexera import *\nclass Observe(UDFTableOperator):\n    def open(self):\n        super().open()\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'SideB_open', [])\n    def process_table(self,table,port):\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'SideB_rows', [int(x) for x in table['K']])\n        yield table\n",
+        "workers": 1,
+        "defaultEnv": true,
+        "envName": "",
+        "outputColumns": [
+          {
+            "attributeName": "K",
+            "attributeType": "integer"
+          },
+          {
+            "attributeName": "score",
+            "attributeType": "double"
+          }
+        ],
+        "retainInputColumns": false
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "SideB",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": false
+    },
+    {
+      "operatorID": "SideSink",
+      "operatorType": "PythonUDFV2",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "code": "from pytexera import *\nclass Observe(UDFTableOperator):\n    def open(self):\n        super().open()\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'SideSink_open', [])\n    def process_table(self,table,port):\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'SideSink_rows', [int(x) for x in table['K']])\n        yield table\n",
+        "workers": 1,
+        "defaultEnv": true,
+        "envName": "",
+        "outputColumns": [
+          {
+            "attributeName": "K",
+            "attributeType": "integer"
+          },
+          {
+            "attributeName": "score",
+            "attributeType": "double"
+          }
+        ],
+        "retainInputColumns": false
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "SideSink",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": true
+    },
+    {
+      "operatorID": "Report",
+      "operatorType": "PythonUDFV2",
+      "operatorVersion": "N/A",
+      "operatorProperties": {
+        "code": "from pytexera import *\nclass Observe(UDFTableOperator):\n    def open(self):\n        super().open()\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'Report_open', [])\n    def process_table(self,table,port):\n        __import__('runpy').run_path({OBSERVER_PATH})['record']({EVENTS_PATH}, 'Report_rows', [int(x) for x in table['K']])\n        yield table\n",
+        "workers": 1,
+        "defaultEnv": true,
+        "envName": "",
+        "outputColumns": [
+          {
+            "attributeName": "K",
+            "attributeType": "integer"
+          },
+          {
+            "attributeName": "score",
+            "attributeType": "double"
+          }
+        ],
+        "retainInputColumns": false
+      },
+      "inputPorts": [
+        {
+          "portID": "input-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "outputPorts": [
+        {
+          "portID": "output-0",
+          "displayName": "",
+          "isDynamicPort": false,
+          "allowMultiInputs": false,
+          "disallowMultiInputs": true,
+          "dependencies": []
+        }
+      ],
+      "customDisplayName": "Report",
+      "dynamicInputPorts": false,
+      "dynamicOutputPorts": false,
+      "isDisabled": false,
+      "showAdvanced": false,
+      "viewResult": true
+    }
+  ],
+  "links": [
+    {
+      "linkID": "link-0",
+      "source": {
+        "operatorID": "Source",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "LoopStart",
+        "portID": "input-0"
+      }
+    },
+    {
+      "linkID": "link-1",
+      "source": {
+        "operatorID": "LoopStart",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "Evaluate",
+        "portID": "input-0"
+      }
+    },
+    {
+      "linkID": "link-2",
+      "source": {
+        "operatorID": "Evaluate",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "LoopEnd",
+        "portID": "input-0"
+      }
+    },
+    {
+      "linkID": "link-3",
+      "source": {
+        "operatorID": "Evaluate",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "SideA",
+        "portID": "input-0"
+      }
+    },
+    {
+      "linkID": "link-4",
+      "source": {
+        "operatorID": "SideA",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "SideB",
+        "portID": "input-0"
+      }
+    },
+    {
+      "linkID": "link-5",
+      "source": {
+        "operatorID": "SideB",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "SideSink",
+        "portID": "input-0"
+      }
+    },
+    {
+      "linkID": "link-6",
+      "source": {
+        "operatorID": "LoopEnd",
+        "portID": "output-0"
+      },
+      "target": {
+        "operatorID": "Report",
+        "portID": "input-0"
+      }
+    }
+  ],
+  "operatorPositions": {
+    "Source": {
+      "x": 0,
+      "y": 20
+    },
+    "LoopStart": {
+      "x": 100,
+      "y": 20
+    },
+    "Evaluate": {
+      "x": 200,
+      "y": 20
+    },
+    "LoopEnd": {
+      "x": 300,
+      "y": 20
+    },
+    "SideA": {
+      "x": 400,
+      "y": 130
+    },
+    "SideB": {
+      "x": 500,
+      "y": 130
+    },
+    "SideSink": {
+      "x": 600,
+      "y": 130
+    },
+    "Report": {
+      "x": 700,
+      "y": 20
+    }
+  },
+  "commentBoxes": [],
+  "settings": {
+    "dataTransferBatchSize": 400,
+    "executionMode": "MATERIALIZED"
+  }
+}
