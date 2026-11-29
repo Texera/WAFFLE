@@ -1,0 +1,21 @@
+{
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.1.0",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "scikit-learn": "1.7.2",
+    "joblib": "1.5.2",
+    "threadpoolctl": "3.6.0",
+    "pyiceberg": "0.11.1",
+    "pyarrow": "23.0.1"
+  },
+  "java": "JBR 17.0.14",
+  "runtime_tree": "7cb877ac9ebdc8d829ba59b1fb1e20a870e4a344",
+  "workers_per_operator": 1,
+  "max_concurrent_regions": 1,
+  "blas_threads": 1,
+  "measurement": "coarse startup/materialization hooks, no per-tuple trace, no JaCoCo",
+  "order": "one warm-up pair then five alternating measured pairs per setting; one shared JVM and fresh Python workers per execution"
+}

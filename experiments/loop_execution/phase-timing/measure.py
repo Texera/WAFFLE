@@ -19,6 +19,8 @@ ap.add_argument("--run", required=True, type=Path)
 mode = ap.add_mutually_exclusive_group()
 mode.add_argument("--trace-residual", action="store_true")
 mode.add_argument("--compare-tracing", action="store_true")
+mode.add_argument("--small-sweep", action="store_true",
+                  help="Repeat the six original 200- and 2,000-point settings.")
 args = ap.parse_args()
 repo, artifact = args.repo.resolve(), args.artifact.resolve()
 out = args.run.resolve()
@@ -55,29 +57,34 @@ subprocess.run(
         str(exp / "experiment.py"),
         str(out / "data"),
         "--counts",
-        "20000",
+        *(["200", "2000"] if args.small_sweep else ["20000"]),
         "--iterations",
-        "1",
+        *(["1", "4", "8"] if args.small_sweep else ["1"]),
         "--pairs",
         "5",
     ],
     env=env,
     check=True,
 )
-orig = exp / "large-input"
-assert (
-    hashlib.sha256((out / "data/points-20000.csv").read_bytes()).digest()
-    == hashlib.sha256((orig / "points-20000.csv").read_bytes()).digest()
-)
+orig = exp / ("results" if args.small_sweep else "large-input")
 manifest = json.loads((out / "data/manifest.json").read_text())
-for filename in sorted(orig.glob("n20000-i1-*.json")):
-    portable = filename.read_text(encoding="utf8")
-    token = "${RUNS}/large-input/points-20000.csv"
-    assert portable.count(token) == 1
-    actual_path = (out / "data/points-20000.csv").as_posix()
-    assert json.loads(portable.replace(token, actual_path)) == json.loads(
-        (out / "data" / filename.name).read_text(encoding="utf8")
-    )
+input_hashes = {}
+for count in manifest["counts"]:
+    name = f"points-{count}.csv"
+    actual = out / "data" / name
+    digest = hashlib.sha256(actual.read_bytes()).hexdigest()
+    assert digest == hashlib.sha256((orig / name).read_bytes()).hexdigest()
+    input_hashes[name] = digest
+    for n in manifest["iterations"]:
+        for strategy in ("loop", "copies"):
+            filename = f"n{count}-i{n}-{strategy}.json"
+            portable = (orig / filename).read_text(encoding="utf8")
+            folder = "execution-20261114-fixed" if args.small_sweep else "large-input"
+            token = f"${{RUNS}}/{folder}/{name}"
+            assert portable.count(token) == 1
+            assert json.loads(portable.replace(token, actual.as_posix())) == json.loads(
+                (out / "data" / filename).read_text(encoding="utf8")
+            )
 assert manifest["runs"] == json.loads((orig / "manifest.json").read_text())["runs"]
 cp = (
     (repo / "amber/target/streams/test/fullClasspath/_global/streams/export")
@@ -266,11 +273,11 @@ prov = dict(
     class_sha256_aggregate=digests.hexdigest(),
     coverage_probe_matches=0,
     java_flags=flags,
-    original_input_sha256=hashlib.sha256(
-        (orig / "points-20000.csv").read_bytes()
-    ).hexdigest(),
+    input_sha256=input_hashes,
     utc=datetime.now(timezone.utc).isoformat(),
 )
+if not args.small_sweep:
+    prov["original_input_sha256"] = input_hashes["points-20000.csv"]
 (out / "verification.json").write_text(json.dumps(prov, indent=2), encoding="utf8")
 status = invoke(
     "native",

@@ -1,0 +1,20 @@
+{
+  "tree": "7cb877ac9ebdc8d829ba59b1fb1e20a870e4a344",
+  "compiled_classes_scanned": 3070,
+  "class_sha256_aggregate": "7739ed21b9978a86d1dcd5086c787ecf947cd8edb63efc76156dc538deeb9444",
+  "coverage_probe_matches": 0,
+  "java_flags": [
+    "--add-opens=java.base/java.lang=ALL-UNNAMED",
+    "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
+    "--add-opens=java.base/java.util=ALL-UNNAMED",
+    "--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED",
+    "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+    "--add-opens=java.base/java.nio=ALL-UNNAMED",
+    "--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED"
+  ],
+  "input_sha256": {
+    "points-200.csv": "a29425bd69aaa2a0847930718c033c3f429c16c0f6e22d536b202bb2fb8c6464",
+    "points-2000.csv": "3407e822a210dc66eef9f7c6d2b3d86d984fcff244115d685bccf9c1478014f5"
+  },
+  "utc": "2026-11-29T08:20:44.401757+00:00"
+}

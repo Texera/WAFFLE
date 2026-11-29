@@ -3,12 +3,14 @@ import argparse,csv,hashlib,json,statistics
 from pathlib import Path
 from experiment import check_rows
 
-def analyze(root,out):
+def analyze(root,out,native_dir=None):
+    native_dir = native_dir or root
     manifest=json.loads((root/'manifest.json').read_text(encoding='utf-8'))
-    assert (root/'exit-code.txt').read_text().strip()=='0','native suite did not pass'
+    assert (native_dir/'exit-code.txt').read_text().strip()=='0','native suite did not pass'
     for name,sha in manifest['input_hashes'].items():
         assert hashlib.sha256((root/name).read_bytes()).hexdigest()==sha,name
-    samples=[json.loads(line) for line in (root/'native.jsonl').read_text(encoding='utf-8').splitlines()]
+    native_record = native_dir / 'native.jsonl'
+    samples=[json.loads(line) for line in native_record.read_text(encoding='utf-8').splitlines()]
     assert len(samples)==len(manifest['runs'])
     records=[]
     for i,(s,r) in enumerate(zip(samples,manifest['runs'])):
@@ -28,7 +30,7 @@ def analyze(root,out):
     out.mkdir(parents=True,exist_ok=True)
     with (out/'measurements.csv').open('w',newline='',encoding='utf-8') as f:
         writer=csv.DictWriter(f,fieldnames=list(records[0]));writer.writeheader();writer.writerows(records)
-    result=dict(raw_sha256=hashlib.sha256((root/'native.jsonl').read_bytes()).hexdigest(),
+    result=dict(raw_sha256=hashlib.sha256(native_record.read_bytes()).hexdigest(),
                 completed_runs=len(samples),measured_runs=sum(not s['warmup'] for s in samples),all_outputs_match=True,
                 timing=manifest['timing'],summary=summary)
     (out/'summary.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
@@ -91,5 +93,6 @@ def plot(summary, measurements, output, additional=None):
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('package',type=Path);p.add_argument('output',type=Path);p.add_argument('--plot',type=Path)
     p.add_argument('--additional-summary',type=Path,help='Directory containing the verified supplemental summary and measurements')
-    a=p.parse_args();result=analyze(a.package,a.output)
+    p.add_argument('--native-dir',type=Path,help='Native rerun records for the same archived manifest and input files')
+    a=p.parse_args();result=analyze(a.package,a.output,a.native_dir)
     if a.plot:plot(result,a.output/'measurements.csv',a.plot,a.additional_summary)

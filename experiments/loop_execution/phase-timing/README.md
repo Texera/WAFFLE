@@ -35,3 +35,14 @@ python analyze_phases.py <fresh-output-dir>
 ```
 
 The launcher compiles a small set of instrumented source copies against the existing classpath and prepends the resulting classes; the measurement hooks are the only engine changes. It runs the original ScalaTest suite with a copy of the Python worker source. All working files and logs go under the supplied output directory.
+
+### Coverage-free 200- and 2,000-point sweep
+
+Add `--small-sweep` to the same launcher command to run one, four and eight candidate values at each size. It checks both input hashes, all twelve workflow definitions and the 72-entry schedule against the original [six-setting package](../results/). One JVM runs a warm-up pair and five alternating measured pairs per setting. The coarse phase hooks and the coverage scan are the same as in the 20,000-point capture.
+
+Use the parent execution analyzer for this sweep. Its oracle checks every output row, including all candidate values in multi-iteration runs. From this directory, the following commands verify the archived rerun and regenerate the four-panel figure.
+
+```text
+python ../analyze.py ../results verified-small --native-dir small-input
+python plot_coverage_free.py verified-small capture loop-execution-time.pdf
+```
