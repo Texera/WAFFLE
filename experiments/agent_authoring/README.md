@@ -1,5 +1,15 @@
 # Paired loop-workflow authoring experiment
 
+### Documentation-only extension to n8n and RapidMiner
+
+The same four-bit agent authored 12 graphs per system (six numeric tasks, seeds 397 and 811). With up to three submissions per session, the cumulative numbers of successful sessions at attempts 1, 2, and 3 were **3, 5, 5 for n8n** and **0, 1, 1 for RapidMiner**. Seven n8n and five RapidMiner sessions passed the public example. Each accepted graph was then executed on both unseen inputs in n8n 2.48.7 or RapidMiner Studio Core 10.1.0. Success required both complete ordered outputs to match. Reference graphs matched the oracle on all 36 system/task/input combinations.
+
+These results use the task-neutral node catalogs in `extra_systems.py`, frozen at `ee9fa77` before inference. The n8n catalog exposes Edit Fields and an If node with a feedback edge; the RapidMiner catalog exposes Loop, Loop Until, Generate Data, Generate Macro, and Filter Examples. The positional JSON interface supplies serialization. Each prompt contains the same task, public input, and required output used in the original benchmark. The additional systems were evaluated only in the documentation-only condition.
+
+The [run records](results/documentation_extension) contain all 55 submissions and feedback, per-session outcomes, and 72 native output records (36 controls and 36 agent executions including the public inputs). To replay the submissions and verify native outputs, workflow hashes, and pass rates offline, run `python extra_evidence.py results/documentation_extension`. To regenerate, use `python extra_numeric.py controls RUN`, `python extra_numeric.py run RUN --endpoint ENDPOINT --model flash-next` with the original model service and `INFERENCE_TOKEN`, then `python extra_numeric.py score RUN`. The two engine images are specified in `extra_native.py`; build the RapidMiner runner as described in [native controls](../loop_policies/native_controls).
+
+### Original WAFFLE and KNIME runs
+
 | Instructions | System | Correct on first submission | Correct within three submissions | Submissions used |
 | --- | --- | ---: | ---: | ---: |
 | Node documentation | WAFFLE | 6/12 | 10/12 | 18 |
