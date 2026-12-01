@@ -37,7 +37,7 @@ def prompt(system, task):
     )
 
 
-def validate(plan, system):
+def validate(plan, system, render=expression):
     if not isinstance(plan, list) or not 4 <= len(plan) <= 64:
         raise ValueError("expected a graph array of 4 to 64 nodes")
     sizes = {"input": 1, "sink": 2}
@@ -61,9 +61,9 @@ def validate(plan, system):
             raise ValueError(f"node {i}: source must be the preceding node")
         if kind in ("append", "row"):
             for expr in node[2:]:
-                expression(expr, FIELDS)
+                render(expr, FIELDS)
         elif kind in ("if", "stop"):
-            expression(node[2], FIELDS)
+            render(node[2], FIELDS)
         elif kind in ("set", "macro"):
             pairs = node[2] if kind == "set" else [node[2:]]
             if not isinstance(pairs, list):
@@ -80,7 +80,7 @@ def validate(plan, system):
                         "expected [declared field, expression] per assignment with distinct fields"
                     )
                 names.add(pair[0])
-                expression(pair[1], FIELDS)
+                render(pair[1], FIELDS)
     if system == "n8n":
         if (
             kinds[:1] != ["input"]
@@ -108,37 +108,39 @@ def validate(plan, system):
             raise ValueError("unexpected operator inside loop")
 
 
-def preview(plan, system, data):
-    validate(plan, system)
+def preview(plan, system, data, render=expression):
+    validate(plan, system, render)
     state, rows = initial(data), []
     if system == "n8n":
         first = 1
         for _ in range(LIMIT):
             for node in plan[first:-2]:
                 if node[0] == "set":
-                    state.update({k: evaluate(e, state) for k, e in node[2]})
+                    state.update({k: evaluate(e, state, render) for k, e in node[2]})
                 else:
-                    rows.append([evaluate(e, state) for e in node[2:]])
-            if not evaluate(plan[-2][2], state):
+                    rows.append([evaluate(e, state, render) for e in node[2:]])
+            if not evaluate(plan[-2][2], state, render):
                 break
             first = plan[-2][3]
     else:
         for _ in range(data[2] if plan[1][2] == "count" else LIMIT):
-            rows.append([evaluate(e, state) for e in plan[2][2:]])
+            rows.append([evaluate(e, state, render) for e in plan[2][2:]])
             for node in plan[3:-2]:
                 if node[0] == "macro":
-                    state[node[2]] = evaluate(node[3], state)
-                elif evaluate(node[2], state):
+                    state[node[2]] = evaluate(node[3], state, render)
+                elif evaluate(node[2], state, render):
                     return rows
     return rows
 
 
-def native_expr(source, system):
+def native_expr(source, system, render=expression, set_call=None):
     """Translate only the expressions approved by the existing benchmark grammar."""
-    expression(source, FIELDS)
+    render(source, FIELDS)
     js = system == "n8n"
 
     def visit(node):
+        if isinstance(node,ast.Call) and set_call is not None:
+            return set_call(node.func.id,[visit(a) for a in node.args],system)
         if isinstance(node, ast.Name):
             return "$json." + node.id if js else "parse(%{agent_" + node.id + "})"
         if isinstance(node, ast.Constant):

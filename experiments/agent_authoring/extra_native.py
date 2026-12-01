@@ -7,6 +7,7 @@ from pathlib import Path
 from xml.etree import ElementTree as E
 
 from extra_systems import native_expr, validate
+from graphs import expression
 from graphs import initial
 from protocol import LIMIT, dump
 
@@ -20,7 +21,7 @@ N8N = (
 RAPIDMINER = "waffle-native-controls-rapidminer:10.1"
 
 
-def n8n_graph(plan, data):
+def n8n_graph(plan, data, translate=native_expr):
     nodes = []
     links = {}
 
@@ -54,10 +55,10 @@ def n8n_graph(plan, data):
         if node[0] in ("set", "append"):
             if node[0] == "set":
                 fields = [
-                    (key, "number", native_expr(expr, "n8n")) for key, expr in node[2]
+                    (key, "number", translate(expr, "n8n")) for key, expr in node[2]
                 ]
             else:
-                a, b = (native_expr(expr, "n8n") for expr in node[2:])
+                a, b = (translate(expr, "n8n") for expr in node[2:])
                 fields = [("rows", "array", f"$json.rows.concat([[{a},{b}]])")]
             assignments = [
                 dict(id=k, name=k, type=t, value="={{ " + expr + " }}")
@@ -75,7 +76,7 @@ def n8n_graph(plan, data):
                 ),
             )
         elif node[0] == "if":
-            cond = native_expr(node[2], "n8n")
+            cond = translate(node[2], "n8n")
             add(
                 name,
                 "if",
@@ -112,7 +113,7 @@ def n8n_graph(plan, data):
     )
 
 
-def rapidminer_graph(plan, data):
+def rapidminer_graph(plan, data, translate=native_expr):
     root = E.Element("process", version="10.1.000")
     outer = E.SubElement(operator(root, "process", "Process", 0, 0), "process")
     init = operator(outer, "set_macros", "Initialize", 40, 30)
@@ -147,7 +148,7 @@ def rapidminer_graph(plan, data):
     params(
         emit,
         "attribute_values",
-        zip(("K", "score"), [native_expr(x, "rapidminer") for x in plan[2][2:]]),
+        zip(("K", "score"), [translate(x, "rapidminer") for x in plan[2][2:]]),
     )
     parent, port = "Body", "output"
     for i, node in enumerate(plan[3:-2], 3):
@@ -157,7 +158,7 @@ def rapidminer_graph(plan, data):
             params(
                 op,
                 "function_descriptions",
-                [("agent_" + node[2], native_expr(node[3], "rapidminer"))],
+                [("agent_" + node[2], translate(node[3], "rapidminer"))],
             )
             connect(inner, parent, port, name, "through 1")
             parent, port = name, "through 1"
@@ -167,7 +168,7 @@ def rapidminer_graph(plan, data):
             param(
                 op,
                 "parameter_expression",
-                "(" + native_expr(node[2], "rapidminer") + ") != 0",
+                "(" + translate(node[2], "rapidminer") + ") != 0",
             )
             connect(inner, parent, port, name, "example set input")
             connect(inner, name, "example set output", None, "example set")
@@ -179,13 +180,13 @@ def rapidminer_graph(plan, data):
     return E.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def execute(plan, system, data, folder):
-    validate(plan, system)
+def execute(plan, system, data, folder, render=expression, translate=native_expr):
+    validate(plan, system, render)
     folder = Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     cmd = ["docker", "run", "--rm", "--network", "none"]
     if system == "rapidminer":
-        (folder / "workflow.rmp").write_bytes(rapidminer_graph(plan, data))
+        (folder / "workflow.rmp").write_bytes(rapidminer_graph(plan, data, translate))
         cmd += [
             "-v",
             str(folder) + ":/case",
@@ -194,7 +195,7 @@ def execute(plan, system, data, folder):
             "/case/output.json",
         ]
     else:
-        dump(folder / "workflow.json", n8n_graph(plan, data))
+        dump(folder / "workflow.json", n8n_graph(plan, data, translate))
         cmd += [
             "-v",
             str(folder / "workflow.json") + ":/case.json:ro",
