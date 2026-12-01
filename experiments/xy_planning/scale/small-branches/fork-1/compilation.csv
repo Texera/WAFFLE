@@ -1,0 +1,7 @@
+"case","source","compile_ns","operators","links","exhaustive_cost","exhaustive_states"
+"inside-1-outside-4","inside-1-outside-4","10720735100","24","28","",""
+"inside-4-outside-1","inside-4-outside-1","24740300","24","28","",""
+"inside-4-outside-4","inside-4-outside-4","15081700","36","43","",""
+"inside-2-outside-2","inside-2-outside-2","7770300","20","23","",""
+"inside-3-outside-3","inside-3-outside-3","9693000","28","33","",""
+"inside-1-outside-1","inside-1-outside-1","5036600","12","13","7.0","128"

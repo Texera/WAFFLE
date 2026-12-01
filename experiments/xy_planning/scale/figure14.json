@@ -1,0 +1,302 @@
+[
+  {
+    "case": "inside-1-outside-1",
+    "inside": 1,
+    "outside": 1,
+    "filters_per_group": 0,
+    "operators": 12,
+    "minimum_estimated_cost": 7.0,
+    "X": {
+      "search_states": 4,
+      "pooled_median_ms": 2.5064,
+      "jvm_medians_ms": [
+        2.5181,
+        2.417,
+        2.4855
+      ],
+      "jvm_median_min_ms": 2.417,
+      "jvm_median_max_ms": 2.5181
+    },
+    "Y": {
+      "search_states": 4,
+      "pooled_median_ms": 3.289,
+      "jvm_medians_ms": [
+        3.4882,
+        3.1102,
+        3.289
+      ],
+      "jvm_median_min_ms": 3.1102,
+      "jvm_median_max_ms": 3.4882
+    }
+  },
+  {
+    "case": "inside-2-outside-2",
+    "inside": 2,
+    "outside": 2,
+    "filters_per_group": 0,
+    "operators": 20,
+    "minimum_estimated_cost": 11.0,
+    "X": {
+      "search_states": 16,
+      "pooled_median_ms": 15.0618,
+      "jvm_medians_ms": [
+        15.0618,
+        14.3225,
+        16.0475
+      ],
+      "jvm_median_min_ms": 14.3225,
+      "jvm_median_max_ms": 16.0475
+    },
+    "Y": {
+      "search_states": 8,
+      "pooled_median_ms": 8.8126,
+      "jvm_medians_ms": [
+        9.5509,
+        8.2187,
+        8.9308
+      ],
+      "jvm_median_min_ms": 8.2187,
+      "jvm_median_max_ms": 9.5509
+    }
+  },
+  {
+    "case": "inside-3-outside-3",
+    "inside": 3,
+    "outside": 3,
+    "filters_per_group": 0,
+    "operators": 28,
+    "minimum_estimated_cost": 15.0,
+    "X": {
+      "search_states": 64,
+      "pooled_median_ms": 91.8642,
+      "jvm_medians_ms": [
+        95.3429,
+        87.8778,
+        91.8751
+      ],
+      "jvm_median_min_ms": 87.8778,
+      "jvm_median_max_ms": 95.3429
+    },
+    "Y": {
+      "search_states": 16,
+      "pooled_median_ms": 19.0415,
+      "jvm_medians_ms": [
+        22.9467,
+        18.2947,
+        18.8707
+      ],
+      "jvm_median_min_ms": 18.2947,
+      "jvm_median_max_ms": 22.9467
+    }
+  },
+  {
+    "case": "inside-4-outside-4",
+    "inside": 4,
+    "outside": 4,
+    "filters_per_group": 0,
+    "operators": 36,
+    "minimum_estimated_cost": 19.0,
+    "X": {
+      "search_states": 256,
+      "pooled_median_ms": 528.8951,
+      "jvm_medians_ms": [
+        522.7198,
+        523.1809,
+        546.342
+      ],
+      "jvm_median_min_ms": 522.7198,
+      "jvm_median_max_ms": 546.342
+    },
+    "Y": {
+      "search_states": 32,
+      "pooled_median_ms": 41.278,
+      "jvm_medians_ms": [
+        40.5393,
+        41.0674,
+        42.7581
+      ],
+      "jvm_median_min_ms": 40.5393,
+      "jvm_median_max_ms": 42.7581
+    }
+  },
+  {
+    "case": "inside-1-outside-4",
+    "inside": 1,
+    "outside": 4,
+    "filters_per_group": 0,
+    "operators": 24,
+    "minimum_estimated_cost": 13.0,
+    "X": {
+      "search_states": 32,
+      "pooled_median_ms": 39.4627,
+      "jvm_medians_ms": [
+        36.3377,
+        39.4627,
+        43.0371
+      ],
+      "jvm_median_min_ms": 36.3377,
+      "jvm_median_max_ms": 43.0371
+    },
+    "Y": {
+      "search_states": 18,
+      "pooled_median_ms": 26.8761,
+      "jvm_medians_ms": [
+        22.9261,
+        27.8724,
+        28.253
+      ],
+      "jvm_median_min_ms": 22.9261,
+      "jvm_median_max_ms": 28.253
+    }
+  },
+  {
+    "case": "inside-4-outside-1",
+    "inside": 4,
+    "outside": 1,
+    "filters_per_group": 0,
+    "operators": 24,
+    "minimum_estimated_cost": 13.0,
+    "X": {
+      "search_states": 32,
+      "pooled_median_ms": 36.9742,
+      "jvm_medians_ms": [
+        36.9742,
+        36.0808,
+        40.3365
+      ],
+      "jvm_median_min_ms": 36.0808,
+      "jvm_median_max_ms": 40.3365
+    },
+    "Y": {
+      "search_states": 18,
+      "pooled_median_ms": 21.157,
+      "jvm_medians_ms": [
+        20.8959,
+        20.6875,
+        22.0652
+      ],
+      "jvm_median_min_ms": 20.6875,
+      "jvm_median_max_ms": 22.0652
+    }
+  },
+  {
+    "case": "groups-5-filters-0",
+    "inside": 5,
+    "outside": 5,
+    "filters_per_group": 0,
+    "operators": 44,
+    "minimum_estimated_cost": 23.0,
+    "X": {
+      "search_states": 1024,
+      "pooled_median_ms": 2944.2087,
+      "jvm_medians_ms": [
+        2944.2087,
+        2969.073,
+        2896.254
+      ],
+      "jvm_median_min_ms": 2896.254,
+      "jvm_median_max_ms": 2969.073
+    },
+    "Y": {
+      "search_states": 64,
+      "pooled_median_ms": 92.9184,
+      "jvm_medians_ms": [
+        92.9184,
+        94.6786,
+        92.3094
+      ],
+      "jvm_median_min_ms": 92.3094,
+      "jvm_median_max_ms": 94.6786
+    }
+  },
+  {
+    "case": "groups-6-filters-0",
+    "inside": 6,
+    "outside": 6,
+    "filters_per_group": 0,
+    "operators": 52,
+    "minimum_estimated_cost": 27.0,
+    "X": {
+      "search_states": 4096,
+      "pooled_median_ms": 16507.1108,
+      "jvm_medians_ms": [
+        16578.3085,
+        16346.3228,
+        16388.624
+      ],
+      "jvm_median_min_ms": 16346.3228,
+      "jvm_median_max_ms": 16578.3085
+    },
+    "Y": {
+      "search_states": 128,
+      "pooled_median_ms": 230.0905,
+      "jvm_medians_ms": [
+        237.6084,
+        233.5068,
+        223.4753
+      ],
+      "jvm_median_min_ms": 223.4753,
+      "jvm_median_max_ms": 237.6084
+    }
+  },
+  {
+    "case": "groups-4-filters-1",
+    "inside": 4,
+    "outside": 4,
+    "filters_per_group": 1,
+    "operators": 44,
+    "minimum_estimated_cost": 19.0,
+    "X": {
+      "search_states": 256,
+      "pooled_median_ms": 633.3581,
+      "jvm_medians_ms": [
+        646.4425,
+        628.3325,
+        624.754
+      ],
+      "jvm_median_min_ms": 624.754,
+      "jvm_median_max_ms": 646.4425
+    },
+    "Y": {
+      "search_states": 32,
+      "pooled_median_ms": 56.174,
+      "jvm_medians_ms": [
+        57.5352,
+        54.3473,
+        63.3011
+      ],
+      "jvm_median_min_ms": 54.3473,
+      "jvm_median_max_ms": 63.3011
+    }
+  },
+  {
+    "case": "groups-4-filters-2",
+    "inside": 4,
+    "outside": 4,
+    "filters_per_group": 2,
+    "operators": 52,
+    "minimum_estimated_cost": 19.0,
+    "X": {
+      "search_states": 256,
+      "pooled_median_ms": 631.8992,
+      "jvm_medians_ms": [
+        649.6116,
+        621.5312,
+        628.8557
+      ],
+      "jvm_median_min_ms": 621.5312,
+      "jvm_median_max_ms": 649.6116
+    },
+    "Y": {
+      "search_states": 32,
+      "pooled_median_ms": 57.8279,
+      "jvm_medians_ms": [
+        59.7255,
+        55.8292,
+        56.2153
+      ],
+      "jvm_median_min_ms": 55.8292,
+      "jvm_median_max_ms": 59.7255
+    }
+  }
+]

@@ -1,5 +1,19 @@
 # Planner scale experiment
 
+## Paper Figure 14
+
+Figure 14 uses ten workflows with 12–52 compiled operators. For each workflow, three fresh JVMs each run three warm-up pairs and seven measured pairs with alternating planner order. The time for each planner is the median of 21 measurements, with whiskers spanning the three JVM medians. Both planning methods use the same pruning and unit-cost model. All 420 measured plans attain their graph's independently verified minimum.
+
+| Plotted layouts | Records |
+| --- | --- |
+| Balanced branching at 12, 20, 28 and 36 operators, and both asymmetric 24-operator graphs | `small-branches/` |
+| Balanced branching at 44 and 52 operators | `raw/` and `repeated-branches/groups-6/`, respectively |
+| Filter chains at 36, 44 and 52 operators | The same 36-operator baseline, then `intermediate/filter/` with one and two filters per group |
+
+Run `python verify.py` to reconstruct the planning costs and timings from the CSVs and check the plotted values in [figure14.json](figure14.json).
+
+## Historical scale sweeps
+
 The two figures extend the original six graphs with new measurements on the same Windows Ryzen 9 9950X workstation, Texera planner revision and JBR 17.0.14. The compiler expands a group into four physical operators, two for aggregation and two for the hash join. Counts of 44, 68 and 100 refer to compiled physical operators.
 
 | Groups inside / outside | Filters per group | Physical operators | Measurement |
@@ -26,12 +40,18 @@ At 44 operators with five branch groups per side, X visited 1,024 states and Y v
 
 With the 15-minute limit X completed the 68-operator graph in 8.91 minutes, visiting 65,536 states. Y visited 512 states in 1.34 seconds. Both plans attained the verified minimum cost of 35. X timed out at 76 operators after 15 minutes. In the one-hour retry it completed that graph in 2,974.745 seconds and visited 262,144 states. Y took 3.389 seconds and visited 1,024 states on the same graph. Both returned plans with verified minimum cost 39. The separate six-hour run at 84 operators timed out. The figures retain the previously published two-minute observations above 76 operators.
 
+## Repeated branching measurements
+
+The `repeated-branches/groups-6/` directory contains the three-JVM benchmark of the 52-operator graph. The original single run remains in `intermediate/branch/`.
+
 ## Reproduce
 
 Prepare the pinned planning checkout and prerequisites as described in the [planning experiment](../README.md). From this directory, run the following commands with fresh output directories and local paths to the indicated executables.
 
     python run.py PLANNING_CHECKOUT NEW_RUN --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON
+    python run.py PLANNING_CHECKOUT NEW_SMALL_BRANCHES --small-branches --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON
     python run.py PLANNING_CHECKOUT NEW_LONG_FILTERS --long-filters --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON
+    python run.py PLANNING_CHECKOUT NEW_REPEATED_52 --repeat-branch 6 --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON
     python run.py PLANNING_CHECKOUT NEW_DENSE_RUN --dense --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON
     python run.py PLANNING_CHECKOUT NEW_BRANCH_GAPS --branch-gaps --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON
     python run.py PLANNING_CHECKOUT NEW_FILTER_GAPS --filter-gaps --java JAVA17 --sbt-launch SBT_LAUNCH_JAR --python TEXERA_PYTHON

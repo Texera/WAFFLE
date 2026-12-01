@@ -38,7 +38,15 @@ def lower_bound(weights, edges):
 FILTER_GAPS = [(4, f) for f in (1, 2, 3, 5, 6, 7)]
 
 
+SMALL_BRANCHES = [(1, 1), (2, 2), (3, 3), (4, 4), (1, 4), (4, 1)]
+
+
 def verify(root, layouts=LAYOUTS):
+    cases = [(f"groups-{g}-filters-{f}", g, g, f) for g, f in layouts]
+    return verify_cases(root, cases)
+
+
+def verify_cases(root, cases):
     meta = json.loads((root / "metadata.json").read_text())
     assert (
         meta["forks"],
@@ -54,17 +62,17 @@ def verify(root, layouts=LAYOUTS):
             rows(directory, key)
             for key in ("operators", "edges", "compilation", "results")
         ]
-        assert len(times) == len(layouts) * 2 * 7 and len(comp) == len(layouts)
-        for groups, filters in layouts:
-            name = f"groups-{groups}-filters-{filters}"
+        assert len(times) == len(cases) * 2 * 7 and len(comp) == len(cases)
+        for name, inner, outer, filters in cases:
             ops = [r for r in op_rows if r["case"] == name]
             links = [r for r in edge_rows if r["case"] == name]
             weights = {r["operator"]: float(r["estimate"]) for r in ops}
             inside = {r["operator"] for r in ops if r["inside"] == "true"}
-            size = 4 + 2 * groups * (4 + filters)
-            assert len(ops) == len(weights) == size and len(inside) == size // 2
-            assert sum("-exclude-" in node for node in weights) == 2 * groups * filters
-            assert len(links) == 3 + 2 * groups * (5 + filters)
+            groups = inner + outer
+            size = 4 + groups * (4 + filters)
+            assert len(ops) == len(weights) == size and len(inside) == 2 + inner * (4 + filters)
+            assert sum("-exclude-" in node for node in weights) == groups * filters
+            assert len(links) == 3 + groups * (5 + filters)
             [compiled] = [r for r in comp if r["case"] == name]
             assert (int(compiled["operators"]), int(compiled["links"])) == (
                 size,
@@ -78,7 +86,7 @@ def verify(root, layouts=LAYOUTS):
             compiler_cuts = {
                 i for i, r in enumerate(links) if r["compiler_required"] == "true"
             }
-            assert len(boundary) == 2 and len(compiler_cuts) == 4 * groups
+            assert len(boundary) == 2 and len(compiler_cuts) == 2 * groups
             assert mandatory == compiler_cuts | boundary
             best = lower_bound(weights, edges)
             for method in ("X", "Y"):
@@ -106,13 +114,12 @@ def verify(root, layouts=LAYOUTS):
                     assert int(r["total_ns"]) > 0 and int(r["search_states"]) > 0
                 observations[name, method].extend(runs)
     summary = []
-    for groups, filters in layouts:
-        name = f"groups-{groups}-filters-{filters}"
-        size = 4 + 2 * groups * (4 + filters)
+    for name, inner, outer, filters in cases:
+        size = 4 + (inner + outer) * (4 + filters)
         entry = dict(
             case=name,
-            inside=groups,
-            outside=groups,
+            inside=inner,
+            outside=outer,
             filters_per_group=filters,
             operators=size,
             minimum_estimated_cost=float(observations[name, "X"][0]["cost"]),
@@ -243,6 +250,25 @@ def verify_intermediate(branches, filters, endpoint, extended=None, single_x=Non
     return {"branch": trials, "filter": verify(filters, FILTER_GAPS)}
 
 
+def figure14():
+    """Return the ten plotted layouts, verifying all samples used for each point."""
+    small = HERE / "small-branches"
+    large = HERE / "repeated-branches" / "groups-6"
+    chain = HERE / "intermediate" / "filter"
+    original = HERE / "raw"
+    metadata = json.loads((small / "metadata.json").read_text())
+    for folder in [large, chain, original]:
+        assert json.loads((folder / "metadata.json").read_text()) == metadata
+    cases = [(f"inside-{i}-outside-{o}", i, o, 0) for i, o in SMALL_BRANCHES]
+    result = verify_cases(small, cases)
+    result.extend(r for r in verify(original) if (r["inside"], r["filters_per_group"]) == (5, 0))
+    result.extend(verify(large, [(6, 0)]))
+    result.extend(r for r in verify(chain, FILTER_GAPS) if r["filters_per_group"] in (1, 2))
+    layouts = {(r["inside"], r["outside"], r["filters_per_group"]) for r in result}
+    assert len(layouts) == len(result) == 10 and max(r["operators"] for r in result) == 52
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("raw", nargs="?", type=Path, default=HERE / "raw")
@@ -293,6 +319,8 @@ if __name__ == "__main__":
         long_filters = verify(HERE / "long-filters", [(4, 12), (4, 16)])
         assert long_filters == json.loads((HERE / "long-filters.json").read_text())
         print("Verified 84 measured filter plans at 132 and 164 operators.")
+        assert figure14() == json.loads((HERE / "figure14.json").read_text())
+        print("Verified all 420 timed plans for the ten Figure 14 graphs.")
     for row in data:
         print(
             row["case"],

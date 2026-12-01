@@ -52,6 +52,14 @@ def main():
         "--dense", action="store_true", help="Run the separately capped 12/12 graph"
     )
     series.add_argument("--long-filters", action="store_true", help="Test chains of 12 and 16 filters per group")
+    series.add_argument(
+        "--small-branches", action="store_true",
+        help="Rerun the six original branching layouts with the scale protocol.",
+    )
+    series.add_argument(
+        "--repeat-branch", type=int, choices=range(6, 13), metavar="GROUPS",
+        help="Run three warm-up and seven measured X/Y pairs in each of three JVMs.",
+    )
     args = parser.parse_args()
     if args.operators is not None and args.extend_x is None:
         parser.error("--operators requires --extend-x")
@@ -183,14 +191,17 @@ def main():
             if not (folder / "outcome.csv").is_file():
                 raise RuntimeError(f"No outcome in {folder}")
         return
+    entry = ENTRY.replace("NativeScaleXYBenchmark", "NativeBranchXYBenchmark") if args.small_branches else ENTRY
     for fork in range(metadata["forks"]):
         folder = out / f"fork-{fork}"
         folder.mkdir()
         command = (
-            f"WorkflowExecutionService/Test/runMain {ENTRY} {folder.as_posix()} "
+            f"WorkflowExecutionService/Test/runMain {entry} {folder.as_posix()} "
             f"{metadata['measured_pairs']} {metadata['warmup_pairs']} {fork}"
         )
-        if args.filter_gaps:
+        if args.repeat_branch is not None:
+            command += f" branch-{args.repeat_branch}"
+        elif args.filter_gaps:
             command += " filter-gaps"
         elif args.long_filters:
             command += " long-filters"
