@@ -182,7 +182,8 @@ def rapidminer_graph(plan, data, translate=native_expr):
 
 def execute(plan, system, data, folder, render=expression, translate=native_expr):
     validate(plan, system, render)
-    folder = Path(folder).resolve()
+    # Docker Desktop does not accept the Win32 extended-length prefix as a bind source.
+    folder = Path(folder).absolute()
     folder.mkdir(parents=True, exist_ok=True)
     cmd = ["docker", "run", "--rm", "--network", "none"]
     if system == "rapidminer":

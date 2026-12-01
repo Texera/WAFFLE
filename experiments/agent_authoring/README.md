@@ -4,9 +4,28 @@
 
 The same four-bit agent authored 12 graphs per system (six numeric tasks, seeds 397 and 811). With up to three submissions per session, the cumulative numbers of successful sessions at attempts 1, 2, and 3 were **3, 5, 5 for n8n** and **0, 1, 1 for RapidMiner**. Seven n8n and five RapidMiner sessions passed the public example. Each accepted graph was then executed on both unseen inputs in n8n 2.48.7 or RapidMiner Studio Core 10.1.0. Success required both complete ordered outputs to match. Reference graphs matched the oracle on all 36 system/task/input combinations.
 
-These results use the task-neutral node catalogs in `extra_systems.py`, frozen at `ee9fa77` before inference. The n8n catalog exposes Edit Fields and an If node with a feedback edge; the RapidMiner catalog exposes Loop, Loop Until, Generate Data, Generate Macro, and Filter Examples. The positional JSON interface supplies serialization. Each prompt contains the same task, public input, and required output used in the original benchmark. The additional systems were evaluated only in the documentation-only condition.
+These results use the task-neutral node catalogs in `extra_systems.py`, frozen at `ee9fa77` before inference. The n8n catalog exposes Edit Fields and an If node with a feedback edge; the RapidMiner catalog exposes Loop, Loop Until, Generate Data, Generate Macro, and Filter Examples. The positional JSON interface supplies serialization. Each prompt contains the same task, public input, and required output used in the original benchmark. These records cover the documentation-only subset of the full comparison below.
 
 The [run records](results/documentation_extension) contain all 55 submissions and feedback, per-session outcomes, and 72 native output records (36 controls and 36 agent executions including the public inputs). To replay the submissions and verify native outputs, workflow hashes, and pass rates offline, run `python extra_evidence.py results/documentation_extension`. To regenerate, use `python extra_numeric.py controls RUN`, `python extra_numeric.py run RUN --endpoint ENDPOINT --model flash-next` with the original model service and `INFERENCE_TOKEN`, then `python extra_numeric.py score RUN`. The two engine images are specified in `extra_native.py`; build the RapidMiner runner as described in [native controls](../loop_policies/native_controls).
+
+### Additional systems across all numeric and graph-traversal conditions
+
+| Benchmark | System | Within 1 attempt | Within 2 | Within 3 |
+| --- | --- | ---: | ---: | ---: |
+| All 14 numeric conditions | n8n | 44/168 | 63/168 | 70/168 |
+| All 14 numeric conditions | RapidMiner | 19/168 | 30/168 | 42/168 |
+| All 6 karate-club conditions | n8n | 0/12 | 0/12 | 0/12 |
+| All 6 karate-club conditions | RapidMiner | 0/12 | 0/12 | 0/12 |
+
+Across all numeric conditions, 96 n8n sessions and 66 RapidMiner sessions passed the public example. For the traversal task, 9 of 36 n8n submissions and 11 of 36 RapidMiner submissions produced rows in the public preview. None matched the required public layers, so none advanced to native held-out scoring.
+
+We extended the numeric comparison to n8n and RapidMiner with 13 new conditions per system. These 312 fresh sessions, plus the 24 previously archived documentation-only sessions, give 168 sessions per system. Every condition uses the same six tasks, seeds 397 and 811, model, decoding parameters, public feedback, and limit of three attempts. The 14 conditions follow the original sequence of documentation, a worked example, symbolic wiring, and task-neutral reminders. The worked example in each catalog emits the unmodified pair twice. Its output was checked before generation.
+
+The prompts are matched by purpose. Their wording and number of distinct texts can differ across systems: some late WAFFLE and KNIME runs repeat earlier prompts, while the two new systems receive reminders adapted to their own operators. The pooled results describe these authoring interfaces and prompt conditions. Commit `577b06a` fixed the two new numeric prompt schedules before inference. The [numeric records](results/full_extension/numeric) contain the 312 new sessions, native sink outputs keyed by graph and input, and all 336 per-session outcomes including the baseline once.
+
+For the karate-club graph we ran all six prompt conditions and both seeds in each added system (24 new sessions). Both catalogs expose the same one-hop neighbors, set union, and set difference on named columns. Each native reference workflow matched NetworkX on the public root 0 and held-out roots 16 and 33. The six prompts per system and the reference graphs for this extension were fixed at `3cfdf19` before generation. The [traversal records](results/full_extension/karate) include every attempt, diagnostic and reference output.
+
+Run `python extra_full_evidence.py numeric results/full_extension` and `python extra_full_evidence.py karate results/full_extension` to verify the archived trials. The verifier regenerates prompts and native workflows, checks their hashes, replays all public diagnostics for pass/fail, and computes scores from native sink outputs on the two unseen inputs. To reproduce generation, run `python extra_trials.py SUITE RUN --endpoint ENDPOINT --key-file KEY_FILE` with SUITE set to `numeric` or `karate`, then execute accepted workflows with `python extra_run_native.py SUITE RUN`. Run the native traversal controls with `python extra_karate.py RUN`; numeric reference records are reused from the documentation-only baseline.
 
 ### Original WAFFLE and KNIME runs
 

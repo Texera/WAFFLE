@@ -139,8 +139,8 @@ def native_expr(source, system, render=expression, set_call=None):
     js = system == "n8n"
 
     def visit(node):
-        if isinstance(node,ast.Call) and set_call is not None:
-            return set_call(node.func.id,[visit(a) for a in node.args],system)
+        if isinstance(node, ast.Call) and set_call is not None:
+            return set_call(node.func.id, [visit(a) for a in node.args], system)
         if isinstance(node, ast.Name):
             return "$json." + node.id if js else "parse(%{agent_" + node.id + "})"
         if isinstance(node, ast.Constant):

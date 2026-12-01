@@ -24,6 +24,26 @@ def write_lines(path, items):
             )
 
 
+def read_native(path):
+    entry = json.loads(path.read_text())
+    system = entry["system"]
+    if system == "n8n":
+        log = (path.parent / "engine.log").read_text(encoding="utf-8")
+        trace, _ = json.JSONDecoder().raw_decode(log[log.index("{\n") :])
+        assert trace["status"] == "success"
+        key = "N" + str(len(entry["plan"]) - 1)
+        runs = trace["data"]["resultData"]["runData"][key]
+        entry["native_sink"] = [
+            item["json"] for run in runs for item in run["data"]["main"][0]
+        ]
+        graph = (path.parent / "workflow.json").read_bytes()
+    else:
+        entry["native_sink"] = json.loads((path.parent / "output.json").read_text())
+        graph = (path.parent / "workflow.rmp").read_bytes()
+    entry["workflow_sha256"] = hashlib.sha256(graph.replace(b"\r\n", b"\n")).hexdigest()
+    return entry
+
+
 def archive(run, out):
     out.mkdir(parents=True, exist_ok=True)
     write_lines(
@@ -35,25 +55,7 @@ def archive(run, out):
     )
     records = []
     for path in sorted((run / "native").glob("*/observation.json")):
-        entry = json.loads(path.read_text())
-        system = entry["system"]
-        if system == "n8n":
-            log = (path.parent / "engine.log").read_text(encoding="utf-8")
-            trace, _ = json.JSONDecoder().raw_decode(log[log.index("{\n") :])
-            assert trace["status"] == "success"
-            key = "N" + str(len(entry["plan"]) - 1)
-            runs = trace["data"]["resultData"]["runData"][key]
-            entry["native_sink"] = [
-                item["json"] for run in runs for item in run["data"]["main"][0]
-            ]
-            graph = (path.parent / "workflow.json").read_bytes()
-        else:
-            entry["native_sink"] = json.loads((path.parent / "output.json").read_text())
-            graph = (path.parent / "workflow.rmp").read_bytes()
-        entry["workflow_sha256"] = hashlib.sha256(
-            graph.replace(b"\r\n", b"\n")
-        ).hexdigest()
-        records.append(entry)
+        records.append(read_native(path))
     write_lines(out / "native.jsonl", records)
     (out / "outcomes.csv").write_bytes((run / "outcomes.csv").read_bytes())
 
