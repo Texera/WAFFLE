@@ -12,7 +12,7 @@ Experimental scripts, data, recorded results, and figure generation for the WAFF
 | Supplemental K-means loop rules | [loop_policies](experiments/loop_policies) | Four control rules on four inputs across four engines, with fixed-range and score-threshold comparisons |
 | §7.3: create and adapt loops | [user_study](experiments/user_study) | [Group results from ten included responses](experiments/user_study/results/group-results.csv), protocol, starters, fallbacks and author dry runs. |
 | §7.4: control-variable delivery and binding | [control_messages](experiments/control_messages) | Seven complete workflow experiments for scoped bindings, 12 controlled receiver traces, and 378 first-tuple bindings in 18 runs on each of the original and write-once runtimes |
-| Figure 14: global (X) versus modular (Y) planning | [xy_planning](experiments/xy_planning/scale) | 420 measured plans across ten graphs with 12–52 operators. Both planners attain the independently verified minimum on every graph. |
+| Figure 14: global (X) versus modular (Y) planning | [xy_planning](experiments/xy_planning/scale) | 336 measured plans across eight graphs with 12–52 operators. Both planners attain the independently verified minimum on every graph. |
 | §§7.7–7.8: loop versus explicit body copies | [loop_execution](experiments/loop_execution) | 84 native executions, including 14 warm-ups; seven settings up to 20,000 tuples; separate graph-construction checks through 131,072 candidates; all outputs checked |
 | Scheduling supplement | [scheduling_oracle](experiments/scheduling_oracle) | Independent scheduling model |
 

@@ -2,11 +2,11 @@
 
 ## Paper Figure 14
 
-Figure 14 uses ten workflows with 12–52 compiled operators. For each workflow, three fresh JVMs each run three warm-up pairs and seven measured pairs with alternating planner order. The time for each planner is the median of 21 measurements, with whiskers spanning the three JVM medians. Both planning methods use the same pruning and unit-cost model. All 420 measured plans attain their graph's independently verified minimum.
+Figure 14 uses eight workflows with 12–52 compiled operators. For each workflow, three fresh JVMs each run three warm-up pairs and seven measured pairs with alternating planner order. The time for each planner is the median of 21 measurements, with whiskers spanning the three JVM medians. Both planning methods use the same pruning and unit-cost model. All 336 measured plans attain their graph's independently verified minimum.
 
 | Plotted layouts | Records |
 | --- | --- |
-| Balanced branching at 12, 20, 28 and 36 operators, and both asymmetric 24-operator graphs | `small-branches/` |
+| Balanced branching at 12, 20, 28 and 36 operators | `small-branches/` |
 | Balanced branching at 44 and 52 operators | `raw/` and `repeated-branches/groups-6/`, respectively |
 | Filter chains at 36, 44 and 52 operators | The same 36-operator baseline, then `intermediate/filter/` with one and two filters per group |
 

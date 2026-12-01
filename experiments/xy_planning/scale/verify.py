@@ -251,7 +251,7 @@ def verify_intermediate(branches, filters, endpoint, extended=None, single_x=Non
 
 
 def figure14():
-    """Return the ten plotted layouts, verifying all samples used for each point."""
+    """Verify the raw samples and select the balanced layouts plotted in Figure 14."""
     small = HERE / "small-branches"
     large = HERE / "repeated-branches" / "groups-6"
     chain = HERE / "intermediate" / "filter"
@@ -260,12 +260,12 @@ def figure14():
     for folder in [large, chain, original]:
         assert json.loads((folder / "metadata.json").read_text()) == metadata
     cases = [(f"inside-{i}-outside-{o}", i, o, 0) for i, o in SMALL_BRANCHES]
-    result = verify_cases(small, cases)
+    result = [r for r in verify_cases(small, cases) if r["inside"] == r["outside"]]
     result.extend(r for r in verify(original) if (r["inside"], r["filters_per_group"]) == (5, 0))
     result.extend(verify(large, [(6, 0)]))
     result.extend(r for r in verify(chain, FILTER_GAPS) if r["filters_per_group"] in (1, 2))
     layouts = {(r["inside"], r["outside"], r["filters_per_group"]) for r in result}
-    assert len(layouts) == len(result) == 10 and max(r["operators"] for r in result) == 52
+    assert len(layouts) == len(result) == 8 and max(r["operators"] for r in result) == 52
     return result
 
 
@@ -320,7 +320,7 @@ if __name__ == "__main__":
         assert long_filters == json.loads((HERE / "long-filters.json").read_text())
         print("Verified 84 measured filter plans at 132 and 164 operators.")
         assert figure14() == json.loads((HERE / "figure14.json").read_text())
-        print("Verified all 420 timed plans for the ten Figure 14 graphs.")
+        print("Verified all 336 timed plans for the eight Figure 14 graphs.")
     for row in data:
         print(
             row["case"],
