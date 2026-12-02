@@ -1,6 +1,8 @@
 # Which K-means loop rules can one workflow express?
 
-Table 2 groups the measured tasks by what the loop must do. **Yes** means the tested loop operators perform the named task directly. **No** means its implementation uses an additional node for some part of the task. A node used only to supply input, perform the body computation, or export results does not count.
+> **Note (submitted PVLDB Vol. 20 manuscript, `bd761b1`):** Section 7.2 and Figure 11(a) report direct loop-operator coverage across **12 tasks in four categories** (input selection, step update, stopping rule, and result collection: 12/12 in WAFFLE, 8/12 in KNIME, 3/12 in n8n, and 2/12 in RapidMiner; excluding the two supplied-Python tasks, 10/10 vs. 8, 3, and 2), with column-append collection noted separately as requiring a post-loop pivot outside KNIME's dedicated loop end. The 8-row table below records the earlier K-means subset coding alongside the 64 native-control and 32 supplied-policy runs.
+
+Table 2 (earlier draft numbering) groups the eight K-means subset tasks by what the loop must do. **Yes** means the tested loop operators perform the named task directly. **No** means its implementation uses an additional node for some part of the task. A node used only to supply input, perform the body computation, or export results does not count.
 
 | Task | WAFFLE | KNIME | n8n | RapidMiner |
 | --- | --- | --- | --- | --- |

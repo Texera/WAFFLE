@@ -1,20 +1,19 @@
-# WAFFLE: control blocks in workflow systems
+# WAFFLE: Expressive Loop Control for Distributed Visual Dataflows
 
-Experimental scripts, data, recorded results, and figure generation for the WAFFLE paper. The prototype extends [Apache Texera](https://github.com/apache/texera). This is a research artifact; it is not an Apache Software Foundation release.
+Experimental scripts, data, recorded results, and figure generation for the submitted PVLDB Vol. 20 WAFFLE paper (Overleaf revision `bd761b1`). The prototype extends [Apache Texera](https://github.com/apache/texera) (an Apache Incubator project). This is a research artifact; it is not an Apache Software Foundation release.
 
 | Experiment | Directory | Recorded evidence |
 | --- | --- | --- |
 | §7.2: translate KNIME loop examples | [case_study](experiments/case_study) | WAFFLE, n8n, and RapidMiner each match all 241 KNIME scalar output rows across eight examples; the [recursive example](experiments/case_study/recursive) adds 40 rows and the [hierarchy workflow](experiments/case_study/hierarchy) adds 11 rows with changing feedback tables (292 final rows in ten workflows) |
-| §7.2: published loop plans | [published_loops](experiments/case_study/published_loops) | 1,198 distinct plans with connected boundaries, including 801 single-pair plans with 41 boundary-type combinations |
-| §7.2: agent-authored workflows | [agent_authoring](experiments/agent_authoring) | Paired WAFFLE and KNIME graph submissions and native output checks for six loop tasks under six prompt conditions, including clarification of KNIME collection, feedback, and sink wiring |
-| §7.2: public catalogs | [public_catalogs](experiments/case_study/public_catalogs) | Source inventories and verified structural loop evidence from three comparison systems |
-| §7.2: generated loop computations | [generated_loops](experiments/generated_loops) | 16,104 graphs on three inputs each, with every visited score and output row checked |
-| Supplemental K-means loop rules | [loop_policies](experiments/loop_policies) | Four control rules on four inputs across four engines, with fixed-range and score-threshold comparisons |
-| §7.3: create and adapt loops | [user_study](experiments/user_study) | [Group results from ten included responses](experiments/user_study/results/group-results.csv), protocol, starters, fallbacks and author dry runs. |
-| §7.4: control-variable delivery and binding | [control_messages](experiments/control_messages) | Seven complete workflow experiments for scoped bindings, 12 controlled receiver traces, and 378 first-tuple bindings in 18 runs on each of the original and write-once runtimes |
-| Figure 14: global (X) versus modular (Y) planning | [xy_planning](experiments/xy_planning/scale) | 336 measured plans across eight graphs with 12–52 operators. Both planners attain the independently verified minimum on every graph. |
-| §§7.7–7.8: loop versus explicit body copies | [loop_execution](experiments/loop_execution) | 84 native executions, including 14 warm-ups; seven settings up to 20,000 tuples; separate graph-construction checks through 131,072 candidates; all outputs checked |
-| Scheduling supplement | [scheduling_oracle](experiments/scheduling_oracle) | Independent scheduling model |
+| §7.2: adaptive loop policies (Fig. 11) | [loop_policies](experiments/loop_policies) | 12 loop-control tasks across four categories and six K-means policies across four engines, plus native-control and supplied-policy runs |
+| §7.2: generated loop computations | [generated_loops](experiments/generated_loops) | 16,104 graphs on three inputs each (48,312 in-process runs plus 8 distributed runs), with every visited score and output row checked |
+| §7.3: user study with analysts (Fig. 12) | [user_study](experiments/user_study) | [Group results from ten included responses](experiments/user_study/results/group-results.csv), protocol, starters, fallbacks, and author dry runs |
+| §7.4: loop construction by LLM agents (Table 3) | [agent_authoring](experiments/agent_authoring) | Matched agent submissions and native held-out checks across WAFFLE, KNIME, n8n, and RapidMiner on six numeric tasks (14 prompt conditions, 168 sessions/system) and karate-club BFS (6 prompt conditions, 12 sessions/system) |
+| §7.5: control-variable delivery and binding | [control_messages](experiments/control_messages) | Reconverging-path counts across 6K-Set (3,115/6,191) and System-A's public catalog (4,320/7,303), 12 controlled receiver traces, 7 native branching workflows, and 378 first-tuple bindings across 1–32 workers (147,366 rows) |
+| §7.6: materialized runtime overhead (Fig. 13) | [loop_execution](experiments/loop_execution) | 84 native executions including warm-ups across seven settings up to 20,000 tuples, coverage-free phase breakdown, plus graph-size construction checks through 131,072 candidates |
+| §7.7: flat (X) versus hierarchical (Y) planning (Fig. 14) | [xy_planning](experiments/xy_planning/scale) | 336 measured plans across eight graphs with 12–52 operators; both planners attain the independently verified minimum on every graph |
+| Supplemental: published loop plans & catalogs | [published_loops](experiments/case_study/published_loops), [public_catalogs](experiments/case_study/public_catalogs) | 1,198 distinct plans with connected boundaries and source inventories across comparison systems |
+| Supplemental: scheduling oracle | [scheduling_oracle](experiments/scheduling_oracle) | Independent scheduling model |
 
 The [Section 7 data index](SECTION7-DATA.md) maps each subsection, figure and table to the files used for it.
 
@@ -30,6 +29,8 @@ python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python tools/verify_results.py
+python experiments/agent_authoring/extra_full_evidence.py numeric experiments/agent_authoring/results/full_extension
+python experiments/agent_authoring/extra_full_evidence.py karate experiments/agent_authoring/results/full_extension
 python tools/make_figures.py
 ```
 
